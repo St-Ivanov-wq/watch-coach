@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Alarm</title><link rel="stylesheet" href="style.css"></head>
+<body><main style="padding-top:32px"><p id="label" style="font-size:22px"></p><div class="big" id="clock"></div><section><p id="ask"></p><div class="big" id="q" style="font-size:40px"></div>
+<form id="form"><div class="row"><input class="grow" id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Answer"><button class="go">OK</button></div></form><p id="hint" role="status" style="color:var(--bad)"></p></section></main><script>
+const $=id=>document.getElementById(id),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const LINES=['I am awake and I am getting up now','Today I will do what I planned','One more minute in bed is never one minute','Cold water first and then the phone'];
+let a=null,left,want;
+function start(){a=JSON.parse(App.state()).ringing;if(!a)return;
+ $('label').textContent=a.label||'Alarm';left=a.n||3;
+ if((a.task==='steps'||a.task==='shake')&&!App.sense(a.task)){a.task='math';left=3}
+ if(a.task==='steps'||a.task==='shake'){$('form').hidden=true;return}
+ if(a.task==='type'){left=1;want=LINES[R(0,LINES.length-1)];$('ask').textContent='Type this sentence:';$('q').textContent=want;$('q').style.fontSize='26px'}
+ else{$('answer').inputMode='numeric';ask()}}
+function ask(){const x=R(12,49),y=R(3,9),z=R(5,40);want=String(x*y+z);$('ask').textContent=left+(left===1?' problem':' problems')+' left';$('q').textContent=x+' × '+y+' + '+z}
+$('form').onsubmit=e=>{e.preventDefault();const v=$('answer').value.trim().replace(/\s+/g,' ').toLowerCase();
+ if(v!==want.toLowerCase()){$('hint').textContent='Not right, try again.';return}
+ $('hint').textContent='';$('answer').value='';if(--left<=0)App.done();else ask()};
+let had=false;
+setInterval(()=>{$('clock').textContent=new Date().toTimeString().slice(0,5);const r=JSON.parse(App.state()).ringing;
+ if(!a){if(r)start();return}
+ if(!r){App.done();return}
+ if($('form').hidden){const n=Math.max(0,left-App.count());$('ask').textContent=a.task==='steps'?'Walk with the phone. Steps left:':'Shake the phone hard. Shakes left:';$('q').textContent=n;if(n===0&&!had){had=true;App.done()}}},300);
+start();
+</script></body></html>

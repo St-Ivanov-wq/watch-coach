@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Watch Coach</title><link rel="stylesheet" href="style.css"></head><body><main>
+<section id="problem" class="hide"><p id="problemText"></p><button onclick="cmd('clearProblem')">OK</button></section>
+<section id="ringing" class="hide"><h2>Alarm is ringing</h2><button class="go" onclick="App.openAlarm()">Do the task</button></section>
+
+<div data-tab="home"><h1>Watch</h1>
+<section><h2 id="status"></h2><p class="dim" id="battery"></p>
+<div class="row"><button id="link" onclick="cmd(S.cfg.watch.on?'disconnect':'connect')"></button><button onclick="cmd('find')">Vibrate</button><button onclick="cmd('time')">Sync time</button></div>
+<p class="dim">Time syncs by itself on every connection and every 3 hours.</p></section>
+<section><h2>Fake call</h2><div class="fields"><label>Caller<input id="call-name" data-set="call.name" maxlength="30"></label><label>Starts<select data-set="call.delay" data-num><option value="0">Now</option><option value="10">In 10 sec</option><option value="60">In 1 min</option><option value="300">In 5 min</option><option value="900">In 15 min</option></select></label></div>
+<div class="row"><button class="go" id="callGo" onclick="commit();cmd('call')">Call me</button><button id="callStop" class="hide" onclick="cmd('callStop')">Cancel</button><span id="callState" class="dim"></span></div></section>
+<section><h2>Water</h2><div class="row"><span class="grow" id="glasses"></span><button onclick="cmd('glass',{n:-1})" aria-label="Remove a glass">−</button><button class="go" onclick="cmd('glass',{n:1})">+ Glass</button></div>
+<div class="row"><label for="waterOn" class="grow">Remind me on the watch</label><input type="checkbox" id="waterOn" data-set="water.on"></div>
+<div class="fields"><label>Every (min)<input type="number" inputmode="numeric" min="10" max="720" data-set="water.every"></label><label>From hour<input type="number" inputmode="numeric" min="0" max="23" data-set="water.from"></label><label>To hour<input type="number" inputmode="numeric" min="1" max="24" data-set="water.to"></label><label>Daily goal<input type="number" inputmode="numeric" min="1" max="30" data-set="water.goal"></label></div></section>
+<section><h2>Weather</h2><p id="weather"></p><div class="row"><input class="grow" id="city" placeholder="Town" aria-label="Town"><button onclick="setCity()">Set town</button><button onclick="cmd('weather')">Refresh</button></div>
+<div class="row"><label for="fahr" class="grow">Send as °F (turn off if the watch shows wrong temperatures)</label><input type="checkbox" id="fahr" data-set="city.f"></div></section>
+<section><h2>Send text</h2><div class="row"><input class="grow" id="text" maxlength="42" placeholder="Up to about 40 characters" aria-label="Text"><button onclick="cmd('message',{text:$('text').value})">Send</button></div></section>
+<section><h2>Setup</h2><p class="dim">Lets timers and alarms run reliably with the screen off.</p><div class="row"><button onclick="App.battery()">Allow background running</button></div>
+<label>Watch address<input data-set="watch.addr" maxlength="17" placeholder="AA:BB:CC:DD:EE:FF"></label><p></p><details><summary>Watch log</summary><div id="log"></div></details></section></div>
+
+<div data-tab="focus" class="hide"><h1>Pomodoro</h1><section><p id="phase"></p><div class="big" id="pomoLeft"></div>
+<div class="row" id="pomoOff"><button class="go" onclick="commit();cmd('pomoStart')">Start</button></div>
+<div class="row" id="pomoOn"><button class="go" id="pomoPause" onclick="cmd('pomoPause')"></button><button onclick="cmd('pomoSkip')">Skip</button><button class="plain" onclick="cmd('pomoStop')">Stop</button></div></section>
+<section><h2>Lengths in minutes</h2><div class="fields"><label>Focus<input type="number" inputmode="numeric" min="1" max="180" data-set="pomo.work"></label><label>Break<input type="number" inputmode="numeric" min="1" max="60" data-set="pomo.short"></label><label>Long break<input type="number" inputmode="numeric" min="1" max="120" data-set="pomo.long"></label><label>Rounds<input type="number" inputmode="numeric" min="1" max="12" data-set="pomo.rounds"></label></div><p class="dim">The watch buzzes at every change.</p></section></div>
+
+<div data-tab="train" class="hide"><h1>Training</h1>
+<section><h2>Pull-ups</h2>
+<div id="pullOff"><div class="fields"><label>Sets<input type="number" inputmode="numeric" min="1" max="30" data-set="pull.sets"></label><label>Reps<input type="number" inputmode="numeric" min="1" max="100" data-set="pull.reps"></label><label>Rest (sec)<input type="number" inputmode="numeric" min="5" max="900" data-set="pull.rest"></label></div><button class="go" onclick="commit();$('reps').value=S.cfg.pull.reps;cmd('pullStart')">Start workout</button></div>
+<div id="pullOn"><p id="pullState"></p><div class="big" id="pullRest"></div><p class="dim" id="pullSets"></p>
+<div class="row" id="pullDo"><button onclick="step(-1)" aria-label="One less">−</button><input id="reps" type="number" inputmode="numeric" min="0" aria-label="Reps done" style="width:76px;text-align:center"><button onclick="step(1)" aria-label="One more">+</button><button class="go" onclick="cmd('pullDone',{reps:num('reps')})">Set done</button></div>
+<div class="row"><button id="pullSkip" onclick="cmd('pullSkip')">Skip rest</button><button class="plain" onclick="cmd('pullFinish')">Finish workout</button></div></div></section>
+<section><h2>Running</h2><div id="runOff"><div class="fields"><label>Buzz every<select data-set="run.split" data-num><option value="500">500 m</option><option value="1000">1 km</option><option value="2000">2 km</option></select></label></div><button class="go" onclick="startRun()">Start run</button></div>
+<div id="runOn"><div class="big" id="runKm"></div><div class="stats"><div><b id="runTime"></b><span class="dim">time</span></div><div><b id="runPace"></b><span class="dim">min/km</span></div><div><b id="runGps"></b><span class="dim">GPS</span></div></div><div class="row"><button class="go" id="runPause" onclick="cmd('runPause')"></button><button onclick="cmd('runStop')">Finish and save</button></div></div></section>
+<section><h2>History</h2><p id="totals"></p><div id="history"></div></section></div>
+
+<div data-tab="alarm" class="hide"><h1>Alarms</h1><section id="list"></section>
+<section id="editor" class="hide"><h2>Alarm</h2><div class="fields"><label>Time<input type="time" id="a-time"></label><label>Name<input id="a-label" maxlength="30"></label></div>
+<div class="days" id="a-days"></div><div class="fields"><label>Task to stop it<select id="a-task" onchange="taskChanged()"><option value="math">Solve math</option><option value="shake">Shake the phone</option><option value="steps">Walk steps</option><option value="type">Retype a sentence</option></select></label><label id="a-nl"><span id="a-nt"></span><input type="number" inputmode="numeric" id="a-n" min="1" max="200"></label></div>
+<p class="dim">No days selected means it rings once.</p><div class="row"><button class="go" onclick="saveAlarm()">Save</button><button class="plain" onclick="edit(null)">Cancel</button><button class="plain" id="a-del" onclick="delAlarm()">Delete</button></div></section>
+<div class="row"><button class="go" id="add" onclick="edit({})">New alarm</button><button onclick="testAlarm()">Test in 10 sec</button></div><p class="dim" id="testNote">The alarm rings on the phone and buzzes on the watch until the task is done, for up to 15 minutes.</p></div>
+</main><nav></nav><script src="app.js"></script></body></html>
